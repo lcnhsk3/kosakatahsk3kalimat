@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="google" content="notranslate" />
+    <title>HSK3 生词-by lcnpalembang-08994477998</title>
+    <style>
+        /* ── reset & base ── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html,
+        body {
+            width: 100%;
+            min-height: 100vh;
+            background: #f5f2eb;
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+            color: #2c2c2c;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            /* disable selection globally */
+            overflow-x: hidden;
+        }
+
+        /* ── container ── */
+        .app {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 20px 16px 60px;
+        }
+
+        /* ── header ── */
+        .app-header {
+            text-align: center;
+            padding: 30px 0 24px;
+            border-bottom: 2px solid #d9d0c4;
+            margin-bottom: 28px;
+        }
+        .app-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #3d2c1e;
+        }
+        .app-header p {
+            font-size: 15px;
+            color: #7a6a5a;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+        .word-count {
+            display: inline-block;
+            background: #d9d0c4;
+            color: #3d2c1e;
+            padding: 2px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        /* ── chapter accordion ── */
+        .chapter {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+            border: 1px solid #ece6dd;
+        }
+        .chapter:active {
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .chapter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            cursor: pointer;
+            background: #fcfaf7;
+            transition: background 0.15s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .chapter-header:hover {
+            background: #f8f4ee;
+        }
+        .chapter-header:active {
+            background: #f0e9e1;
+        }
+        .chapter-header .title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #3d2c1e;
+            letter-spacing: 0.3px;
+        }
+        .chapter-header .badge {
+            font-size: 13px;
+            color: #9a8a7a;
+            background: #ede7df;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-weight: 400;
+        }
+        .chapter-header .arrow {
+            font-size: 18px;
+            color: #b0a092;
+            transition: transform 0.25s ease;
+            margin-left: 12px;
+            flex-shrink: 0;
+        }
+        .chapter-header .arrow.open {
+            transform: rotate(180deg);
+        }
+
+        .chapter-body {
+            padding: 4px 16px 20px;
+            display: none;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid #efe9e1;
+        }
+        .chapter-body.open {
+            display: flex;
+        }
+
+        /* ── word chips ── */
+        .word-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 18px;
+            background: #f5f0e9;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #3d2c1e;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+            border: 1px solid transparent;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            letter-spacing: 0.3px;
+            line-height: 1.4;
+            min-height: 44px;
+            /* good tap target */
+        }
+        .word-chip:active {
+            background: #e6ddd2;
+            transform: scale(0.96);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+        .word-chip:focus-visible {
+            outline: 2px solid #b8a692;
+            outline-offset: 2px;
+        }
+
+        /* ── modal ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(30, 20, 12, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 28px;
+            max-width: 540px;
+            width: 100%;
+            padding: 32px 28px 28px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.20);
+            transform: translateY(20px) scale(0.96);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+            opacity: 0;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-overlay.active .modal-box {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-word {
+            font-size: 36px;
+            font-weight: 700;
+            color: #3d2c1e;
+            text-align: center;
+            letter-spacing: 2px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #efe9e1;
+            margin-bottom: 20px;
+        }
+        .modal-word .pinyin-hint {
+            display: block;
+            font-size: 16px;
+            font-weight: 400;
+            color: #9a8a7a;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .modal-sentences {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .sentence-item {
+            background: #f8f5f0;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 17px;
+            line-height: 1.7;
+            color: #2c2c2c;
+            border-left: 4px solid #c9bdb0;
+        }
+        .sentence-item .num {
+            display: inline-block;
+            font-weight: 600;
+            color: #b0a092;
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .modal-close {
+            display: block;
+            margin: 24px auto 0;
+            padding: 12px 40px;
+            background: #3d2c1e;
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            font-size: 17px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            letter-spacing: 0.5px;
+        }
+        .modal-close:active {
+            background: #2a1d13;
+            transform: scale(0.97);
+        }
+        .modal-close:focus-visible {
+            outline: 2px solid #b8a692;
+            outline-offset: 2px;
+        }
+
+        /* ── scrollbar ── */
+        .modal-box::-webkit-scrollbar {
+            width: 4px;
+        }
+        .modal-box::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .modal-box::-webkit-scrollbar-thumb {
+            background: #d9d0c4;
+            border-radius: 10px;
+        }
+
+        /* ── responsive tweaks ── */
+        @media (max-width: 480px) {
+            .app {
+                padding: 12px 12px 40px;
+            }
+            .app-header h1 {
+                font-size: 22px;
+            }
+            .chapter-header {
+                padding: 14px 16px;
+            }
+            .chapter-header .title {
+                font-size: 15px;
+            }
+            .chapter-body {
+                padding: 4px 12px 16px;
+                gap: 6px;
+            }
+            .word-chip {
+                font-size: 14px;
+                padding: 6px 14px;
+                min-height: 38px;
+            }
+            .modal-box {
+                padding: 24px 18px 20px;
+                border-radius: 22px;
+            }
+            .modal-word {
+                font-size: 30px;
+            }
+            .sentence-item {
+                font-size: 15px;
+                padding: 12px 14px;
+            }
+            .modal-close {
+                font-size: 15px;
+                padding: 10px 32px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .word-chip {
+                font-size: 13px;
+                padding: 5px 12px;
+                min-height: 34px;
+            }
+            .modal-word {
+                font-size: 26px;
+            }
+            .sentence-item {
+                font-size: 14px;
+            }
+        }
+
+        /* ── disable text selection (reinforced) ── */
+        .no-select,
+        .no-select * {
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            user-select: none !important;
+        }
+
+        /* ── print / translation hide ── */
+        .notranslate {
+            -webkit-translate: none;
+            translate: none;
+        }
+
+        /* ── footer ── */
+        .app-footer {
+            text-align: center;
+            font-size: 13px;
+            color: #b0a092;
+            padding: 30px 0 10px;
+            letter-spacing: 0.3px;
+            border-top: 1px solid #e5ddd4;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app no-select notranslate" id="app">
+
+        <!-- header -->
+        <header class="app-header">
+            <h1>📚 HSK3 · 互动词汇</h1>
+            <p>by lcnpalembang-0899 4477 998</p>
+            <span class="word-count" id="totalCount"></span>
+        </header>
+
+        <!-- chapters will be injected here -->
+        <div id="chapterContainer"></div>
+
+        <!-- footer -->
+        <div class="app-footer">— Copyright(C) lcnpalembang-08994477998 —</div>
+    </div>
+
+    <!-- ─── modal ─── -->
+    <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalWord">
+        <div class="modal-box">
+            <div class="modal-word" id="modalWord">
+                <span id="wordDisplay"></span>
+                <span class="pinyin-hint" id="pinyinDisplay"></span>
+            </div>
+            <div class="modal-sentences" id="modalSentences"></div>
+            <button class="modal-close" id="modalCloseBtn">关 闭</button>
+        </div>
+    </div>
+
+    <script>
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  DATA  —  HSK3 词汇 + 3个例句 (每词)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+        const chapters = [{
+            id: 1,
+            title: "周末你有什么打算",
+            words: [
+                { word: "周末", pinyin: "zhōumò", sentences: ["这个周末我们去公园吧。", "周末我常常在家看书。", "周末的天气很好，适合出去玩儿。"] },
+                { word: "打算", pinyin: "dǎsuàn", sentences: ["你周末有什么打算？", "我打算明年去中国留学。", "他打算买一辆新自行车。"] },
+                { word: "啊", pinyin: "a", sentences: ["啊，原来是你！", "今天真热啊！", "快点儿啊，我们要迟到了。"] },
+                { word: "跟", pinyin: "gēn", sentences: ["我跟你一起去超市。", "他跟我一样喜欢运动。", "请跟老师读这个句子。"] },
+                { word: "一直", pinyin: "yīzhí", sentences: ["他一直在等我。", "我一直想学汉语。", "从早上到现在，雨一直下。"] },
+                { word: "游戏", pinyin: "yóuxì", sentences: ["孩子们在玩儿游戏。", "这个电脑游戏很有趣。", "我喜欢和朋友一起做游戏。"] },
+                { word: "作业", pinyin: "zuòyè", sentences: ["我每天晚上写作业。", "今天的作业很多。", "他做完作业就去看电视了。"] },
+                { word: "着急", pinyin: "zháojí", sentences: ["你别着急，慢慢来。", "他找不到钥匙很着急。", "妈妈着急地问我的成绩。"] },
+                { word: "复习", pinyin: "fùxí", sentences: ["考试前我要好好复习。", "他每天晚上复习汉语。", "复习的时候要多练习。"] },
+                { word: "南方", pinyin: "nánfāng", sentences: ["南方比较暖和。", "他来自南方的一个城市。", "南方的水果很甜。"] },
+                { word: "北方", pinyin: "běifāng", sentences: ["北方的冬天很冷。", "她住在北方的一个小城市。", "北方人喜欢吃面食。"] },
+                { word: "面包", pinyin: "miànbāo", sentences: ["我早餐喜欢吃面包。", "面包店里有新鲜的面包。", "他买了一个面包和牛奶。"] },
+                { word: "带", pinyin: "dài", sentences: ["别忘了带钥匙。", "我带你去看电影吧。", "他带了很多行李。"] },
+                { word: "地图", pinyin: "dìtú", sentences: ["我用地图找到那个地方。", "这张地图很清楚。", "请把地图放在桌子上。"] },
+                { word: "搬", pinyin: "bān", sentences: ["我们下个月要搬新家。", "你能帮我搬这个箱子吗？", "他搬到了北京工作。"] }
+            ]
+        }, {
+            id: 2,
+            title: "他什么时候回来",
+            words: [
+                { word: "腿", pinyin: "tuǐ", sentences: ["我的腿有点儿疼。", "他的腿很长。", "跑步的时候注意保护腿。"] },
+                { word: "疼", pinyin: "téng", sentences: ["我头疼，想休息一下。", "他的脚疼得走不了路。", "你哪里疼？我帮你看看。"] },
+                { word: "脚", pinyin: "jiǎo", sentences: ["我的脚有点儿冷。", "他脚上穿了一双新鞋。", "走路的时候脚要放平。"] },
+                { word: "树", pinyin: "shù", sentences: ["这棵树很高。", "树下有一个长椅。", "春天的时候树都绿了。"] },
+                { word: "容易", pinyin: "róngyì", sentences: ["这个问题很容易。", "学汉语不容易，要多练习。", "他很容易就找到了答案。"] },
+                { word: "难", pinyin: "nán", sentences: ["这个考试很难。", "汉语不难，只要努力。", "对我来说，写汉字很难。"] },
+                { word: "太太", pinyin: "tàitai", sentences: ["王太太是一个很好的老师。", "他太太在医院工作。", "太太，请问这个多少钱？"] },
+                { word: "秘书", pinyin: "mìshū", sentences: ["她是公司经理的秘书。", "秘书帮我预约了会议。", "他的秘书很能干。"] },
+                { word: "经理", pinyin: "jīnglǐ", sentences: ["王经理今天出差了。", "经理对我们的工作很满意。", "他是这家公司的经理。"] },
+                { word: "办公室", pinyin: "bàngōngshì", sentences: ["我的办公室在二楼。", "办公室里有五个人。", "他正在办公室开会。"] },
+                { word: "辆", pinyin: "liàng", sentences: ["我买了一辆自行车。", "路上有很多辆汽车。", "他开着一辆红色的车。"] },
+                { word: "楼", pinyin: "lóu", sentences: ["他家住在十八楼。", "这栋楼很高。", "我在楼下等你。"] },
+                { word: "拿", pinyin: "ná", sentences: ["请帮我拿一下包。", "他拿了一本书在手里。", "你拿的是什么？"] },
+                { word: "把", pinyin: "bǎ", sentences: ["请把门关上。", "他把书放在桌子上。", "我把钱给他了。"] },
+                { word: "伞", pinyin: "sǎn", sentences: ["下雨了，带把伞吧。", "我的伞忘在办公室了。", "他手里拿着一把雨伞。"] },
+                { word: "胖", pinyin: "pàng", sentences: ["我最近变胖了。", "他不胖，只是有一点壮。", "胖的人要少吃甜食。"] },
+                { word: "其实", pinyin: "qíshí", sentences: ["其实我不太喜欢吃辣的。", "他看起来很严肃，其实很友好。", "这个问题其实不难。"] },
+                { word: "瘦", pinyin: "shòu", sentences: ["她最近瘦了很多。", "他长得又高又瘦。", "多吃一点吧，你太瘦了。"] }
+            ]
+        }, {
+            id: 3,
+            title: "桌子上放着很多饮料",
+            words: [
+                { word: "还是", pinyin: "háishì", sentences: ["你想喝茶还是咖啡？", "这个问题还是很难。", "我还是决定去北京。"] },
+                { word: "爬山", pinyin: "páshān", sentences: ["周末我们去爬山吧。", "爬山很累，但是很有趣。", "他喜欢每天早上爬山。"] },
+                { word: "小心", pinyin: "xiǎoxīn", sentences: ["开车要小心。", "小心，地上有水。", "他小心地拿起那个杯子。"] },
+                { word: "条", pinyin: "tiáo", sentences: ["我买了一条新裤子。", "这条街很热闹。", "他给我发了一条消息。"] },
+                { word: "裤子", pinyin: "kùzi", sentences: ["这条裤子很合适。", "他穿了一条牛仔裤。", "我的裤子有点儿短。"] },
+                { word: "记得", pinyin: "jìde", sentences: ["我记得你的名字。", "别忘了记得带钥匙。", "我记得他住在五楼。"] },
+                { word: "衬衫", pinyin: "chènshān", sentences: ["他穿了一件白色衬衫。", "这件衬衫很漂亮。", "我昨天买了一件新衬衫。"] },
+                { word: "元", pinyin: "yuán", sentences: ["这个苹果三块钱。", "这本书二十元。", "他花了五十元买票。"] },
+                { word: "新鲜", pinyin: "xīnxiān", sentences: ["这个面包很新鲜。", "我喜欢吃新鲜的水果。", "这里的空气很新鲜。"] },
+                { word: "甜", pinyin: "tián", sentences: ["这个西瓜真甜。", "我不喜欢太甜的东西。", "她说话的声音很甜。"] },
+                { word: "只", pinyin: "zhī", sentences: ["我有一只猫。", "他只有十块钱了。", "这本书只看了一半。"] },
+                { word: "放", pinyin: "fàng", sentences: ["请把书放在桌子上。", "他把手机放进口袋。", "放假的时候我想去旅行。"] },
+                { word: "饮料", pinyin: "yǐnliào", sentences: ["冰箱里有很多饮料。", "你喜欢喝什么饮料？", "夏天喝冷饮很舒服。"] },
+                { word: "或者", pinyin: "huòzhě", sentences: ["你可以喝茶或者咖啡。", "明天或者后天都可以。", "这个工作你可以做或者不做。"] },
+                { word: "舒服", pinyin: "shūfu", sentences: ["这件衣服穿着很舒服。", "今天天气很舒服。", "休息一下，你会感觉舒服一些。"] },
+                { word: "花", pinyin: "huā", sentences: ["春天花都开了。", "这朵花很美。", "我花了两个小时写作业。"] },
+                { word: "绿", pinyin: "lǜ", sentences: ["树叶是绿色的。", "她穿着一件绿色的裙子。", "春天来了，草变绿了。"] }
+            ]
+        }, {
+            id: 4,
+            title: "她总是笑着跟客人说话",
+            words: [
+                { word: "比赛", pinyin: "bǐsài", sentences: ["他参加了跑步比赛。", "比赛很精彩。", "我们明天有一场球赛。"] },
+                { word: "照片", pinyin: "zhàopiàn", sentences: ["这张照片拍得很好。", "他喜欢拍照片。", "我手机里有很多照片。"] },
+                { word: "年级", pinyin: "niánjí", sentences: ["他是三年级的学生。", "我们年级有五个班。", "你上几年级了？"] },
+                { word: "又", pinyin: "yòu", sentences: ["今天又下雨了。", "他又迟到了。", "这个苹果又大又甜。"] },
+                { word: "聪明", pinyin: "cōngming", sentences: ["他很聪明，学习很好。", "聪明的人会想办法。", "她是一个聪明的女孩。"] },
+                { word: "热情", pinyin: "rèqíng", sentences: ["她对人很热情。", "谢谢你的热情帮助。", "他很热情地跟我们打招呼。"] },
+                { word: "努力", pinyin: "nǔlì", sentences: ["我要努力学习汉语。", "他工作很努力。", "努力就会有收获。"] },
+                { word: "总是", pinyin: "zǒngshì", sentences: ["他总是很忙。", "她总是笑着跟人说话。", "我总是记不住这个字。"] },
+                { word: "回答", pinyin: "huídá", sentences: ["请回答老师的问题。", "他回答得很快。", "这个问题很难回答。"] },
+                { word: "站", pinyin: "zhàn", sentences: ["他站在门口等我。", "请站在这里不要动。", "我站了很久，腿很累。"] },
+                { word: "饿", pinyin: "è", sentences: ["我饿了，想吃点儿东西。", "他忙得忘了吃饭，现在很饿。", "你饿不饿？我煮了面。"] },
+                { word: "超市", pinyin: "chāoshì", sentences: ["我去超市买点儿东西。", "超市里人很多。", "这个超市很大。"] },
+                { word: "蛋糕", pinyin: "dàngāo", sentences: ["祝你生日快乐，吃蛋糕吧。", "蛋糕很好吃。", "他买了一个巧克力蛋糕。"] },
+                { word: "年轻", pinyin: "niánqīng", sentences: ["她看起来很年轻。", "年轻人应该多运动。", "他还年轻，有很多机会。"] },
+                { word: "认真", pinyin: "rènzhēn", sentences: ["他学习很认真。", "请认真听老师讲课。", "她做事很认真。"] },
+                { word: "客人", pinyin: "kèrén", sentences: ["家里来了很多客人。", "他对客人很热情。", "客人请坐，喝杯茶吧。"] }
+            ]
+        }, {
+            id: 5,
+            title: "我最近越来越胖了",
+            words: [
+                { word: "发烧", pinyin: "fāshāo", sentences: ["我发烧了，不能去上课。", "他发烧得很厉害。", "多喝热水，发烧会好一些。"] },
+                { word: "为", pinyin: "wèi", sentences: ["我为你高兴。", "他为了学习汉语很努力。", "你为什么要这样做？"] },
+                { word: "照顾", pinyin: "zhàogù", sentences: ["妈妈在家照顾弟弟。", "请照顾好自己的身体。", "他生病了，我照顾他。"] },
+                { word: "用", pinyin: "yòng", sentences: ["我用筷子吃饭。", "你能用英语说吗？", "这个电脑很好用。"] },
+                { word: "感冒", pinyin: "gǎnmào", sentences: ["我感冒了，头很疼。", "冬天容易感冒。", "他感冒了，在家休息。"] },
+                { word: "季节", pinyin: "jìjié", sentences: ["一年有四个季节。", "我最喜欢的季节是秋天。", "春天是花开的季节。"] },
+                { word: "当然", pinyin: "dāngrán", sentences: ["我当然喜欢这个礼物。", "你当然可以去。", "他当然知道这件事。"] },
+                { word: "春天", pinyin: "chūntiān", sentences: ["春天来了，天气变暖了。", "春天是旅行的好季节。", "我喜欢春天百花盛开。"] },
+                { word: "草", pinyin: "cǎo", sentences: ["草地上有很多花。", "春天小草变绿了。", "请不要踩草地。"] },
+                { word: "夏天", pinyin: "xiàtiān", sentences: ["夏天很热，我喜欢游泳。", "夏天的夜晚很凉快。", "她穿了一条夏天的裙子。"] },
+                { word: "裙子", pinyin: "qúnzi", sentences: ["她穿了一条红裙子。", "这条裙子很漂亮。", "我妹妹喜欢穿裙子。"] },
+                { word: "最近", pinyin: "zuìjìn", sentences: ["最近工作很忙。", "他最近在学习汉语。", "我最近越来越胖了。"] },
+                { word: "越", pinyin: "yuè", sentences: ["他越跑越快。", "天气越来越热了。", "我越来越喜欢这里了。"] }
+            ]
+        }, {
+            id: 6,
+            title: "怎么突然找不到了",
+            words: [
+                { word: "眼镜", pinyin: "yǎnjìng", sentences: ["我的眼镜不见了。", "他戴着一副眼镜。", "没有眼镜他看不清东西。"] },
+                { word: "突然", pinyin: "tūrán", sentences: ["突然下起雨来了。", "他突然站起来。", "天气突然变冷了。"] },
+                { word: "离开", pinyin: "líkāi", sentences: ["他昨天离开了北京。", "请不要离开我。", "她离开了办公室。"] },
+                { word: "清楚", pinyin: "qīngchu", sentences: ["他说得很清楚。", "这个照片很清楚。", "我不清楚这件事。"] },
+                { word: "刚才", pinyin: "gāngcái", sentences: ["他刚才还在呢。", "我刚才吃过饭了。", "刚才给我打电话的是谁？"] },
+                { word: "帮忙", pinyin: "bāngmáng", sentences: ["你能帮我一个忙吗？", "他帮忙搬东西。", "谢谢你的帮忙。"] },
+                { word: "特别", pinyin: "tèbié", sentences: ["今天天气特别热。", "他特别喜欢这本书。", "这个问题特别难。"] },
+                { word: "讲", pinyin: "jiǎng", sentences: ["老师讲课讲得很好。", "他在讲一个故事。", "你能再讲一遍吗？"] },
+                { word: "明白", pinyin: "míngbai", sentences: ["我明白了你的意思。", "这个问题你明白了吗？", "他说得很明白。"] },
+                { word: "锻炼", pinyin: "duànliàn", sentences: ["我每天跑步锻炼身体。", "锻炼很重要。", "他喜欢去健身房锻炼。"] },
+                { word: "音乐", pinyin: "yīnyuè", sentences: ["我喜欢听音乐。", "他音乐很好听。", "她在学音乐。"] },
+                { word: "公园", pinyin: "gōngyuán", sentences: ["周末我们去公园吧。", "公园里有很多花。", "他每天在公园跑步。"] },
+                { word: "聊天", pinyin: "liáotiān", sentences: ["我喜欢和朋友聊天。", "他们在聊天气。", "别聊天了，快做作业吧。"] },
+                { word: "睡着", pinyin: "shuìzháo", sentences: ["他很快就睡着了。", "我昨晚没睡着。", "听着音乐他睡着了。"] },
+                { word: "更", pinyin: "gèng", sentences: ["今天比昨天更冷。", "他学习更努力了。", "这个更漂亮。"] }
+            ]
+        }, {
+            id: 7,
+            title: "我跟她都认识五年了",
+            words: [
+                { word: "同事", pinyin: "tóngshì", sentences: ["他是我的同事。", "同事们都很友好。", "我跟同事一起吃饭。"] },
+                { word: "以前", pinyin: "yǐqián", sentences: ["以前我住在中国。", "我以前不喝茶。", "他比以前胖了。"] },
+                { word: "银行", pinyin: "yínháng", sentences: ["我去银行取钱。", "银行旁边有一个超市。", "他在这家银行工作。"] },
+                { word: "久", pinyin: "jiǔ", sentences: ["我们很久没见了。", "他等了很久。", "这部电影很长，有两个小时。"] },
+                { word: "感兴趣", pinyin: "gǎn xìngqù", sentences: ["我对汉语很感兴趣。", "他对历史不感兴趣。", "你对什么感兴趣？"] },
+                { word: "结婚", pinyin: "jiéhūn", sentences: ["他们去年结婚了。", "他还没结婚。", "我姐姐准备结婚。"] },
+                { word: "欢迎", pinyin: "huānyíng", sentences: ["欢迎来中国。", "欢迎你来我家。", "大家欢迎新同学。"] },
+                { word: "迟到", pinyin: "chídào", sentences: ["他经常迟到。", "今天我又迟到了。", "迟到不好，要准时。"] },
+                { word: "半", pinyin: "bàn", sentences: ["这本书我看了一半。", "他半个小时就到了。", "这个苹果被我吃了一半。"] },
+                { word: "接", pinyin: "jiē", sentences: ["我去机场接你。", "他接了电话就走了。", "请接一下我的电话。"] },
+                { word: "刻", pinyin: "kè", sentences: ["现在是一点一刻。", "他刻了一枚章。", "请等一刻钟。"] },
+                { word: "差", pinyin: "chà", sentences: ["他的汉语比我的差。", "差一刻钟就三点了。", "这个菜的味道差一些。"] }
+            ]
+        }, {
+            id: 8,
+            title: "你去哪儿我就去哪儿",
+            words: [
+                { word: "又", pinyin: "yòu", sentences: ["今天又下雨了。", "他又迟到了。", "这个苹果又大又甜。"] },
+                { word: "满意", pinyin: "mǎnyì", sentences: ["老师对我的成绩很满意。", "他对自己不满意。", "你满意这个礼物吗？"] },
+                { word: "电梯", pinyin: "diàntī", sentences: ["电梯坏了，我们走楼梯吧。", "他坐电梯上去了。", "电梯里很多人。"] },
+                { word: "层", pinyin: "céng", sentences: ["我家在五层。", "这座楼有二十层。", "他住在一层。"] },
+                { word: "害怕", pinyin: "hàipà", sentences: ["他害怕打雷。", "别害怕，我会保护你。", "她害怕一个人在家。"] },
+                { word: "熊猫", pinyin: "xióngmāo", sentences: ["熊猫是中国的国宝。", "我喜欢看熊猫。", "熊猫喜欢吃竹子。"] },
+                { word: "见面", pinyin: "jiànmiàn", sentences: ["我们约好明天见面。", "好久不见，你还好吗？", "跟朋友见面很开心。"] },
+                { word: "安静", pinyin: "ānjìng", sentences: ["教室很安静。", "请保持安静。", "晚上这里很安静。"] },
+                { word: "可乐", pinyin: "kělè", sentences: ["他喜欢喝可乐。", "冰可乐很好喝。", "我想买一瓶可乐。"] },
+                { word: "一会儿", pinyin: "yīhuìr", sentences: ["请等一会儿。", "他一会儿就来。", "我休息一会儿再工作。"] },
+                { word: "马上", pinyin: "mǎshàng", sentences: ["我马上就到。", "他马上要出发了。", "电影马上开始。"] },
+                { word: "洗手间", pinyin: "xǐshǒujiān", sentences: ["请问洗手间在哪儿？", "他去洗手间了。", "这层楼有洗手间。"] },
+                { word: "老", pinyin: "lǎo", sentences: ["他老了，走路很慢。", "我老朋友来看我了。", "老师对我们很好。"] },
+                { word: "几乎", pinyin: "jīhū", sentences: ["他几乎每天都来。", "我几乎忘了这件事。", "这条路几乎都是树。"] },
+                { word: "变化", pinyin: "biànhuà", sentences: ["城市变化很大。", "他的性格有变化。", "这几年有很多变化。"] },
+                { word: "健康", pinyin: "jiànkāng", sentences: ["运动让人健康。", "他身体很健康。", "健康是最重要的。"] },
+                { word: "重要", pinyin: "zhòngyào", sentences: ["学习很重要。", "身体健康很重要。", "这个会议很重要。"] }
+            ]
+        }, {
+            id: 9,
+            title: "她的汉语说得跟中国人一样好",
+            words: [
+                { word: "中文", pinyin: "zhōngwén", sentences: ["他在学中文。", "我的中文不太好。", "他中文说得很流利。"] },
+                { word: "班", pinyin: "bān", sentences: ["他在五班。", "我坐火车回老家。", "我们这个班有二十个学生。"] },
+                { word: "一样", pinyin: "yīyàng", sentences: ["他们俩长得一样。", "这两本书是一样的。", "我跟他的想法一样。"] },
+                { word: "最后", pinyin: "zuìhòu", sentences: ["他是最后到的。", "最后我们决定去公园。", "最后的结果很好。"] },
+                { word: "放心", pinyin: "fàngxīn", sentences: ["你放心，我会帮你的。", "他让我放心。", "这件事你可以放心了。"] },
+                { word: "一定", pinyin: "yīdìng", sentences: ["我一定努力学习。", "他一定会来的。", "你一定要小心。"] },
+                { word: "担心", pinyin: "dānxīn", sentences: ["妈妈担心我的身体。", "别担心，我会照顾自己。", "他担心考试不及格。"] },
+                { word: "比较", pinyin: "bǐjiào", sentences: ["我比较喜欢喝茶。", "这个比较便宜。", "他比较高。"] },
+                { word: "了解", pinyin: "liǎojiě", sentences: ["我了解他的情况。", "你想了解什么？", "他不太了解中国文化。"] },
+                { word: "先", pinyin: "xiān", sentences: ["你先走，我马上来。", "先吃饭再工作。", "我先洗澡再睡觉。"] },
+                { word: "中间", pinyin: "zhōngjiān", sentences: ["他坐在中间。", "这条路中间有一个花坛。", "我站在他们中间。"] },
+                { word: "参加", pinyin: "cānjiā", sentences: ["我参加了一个比赛。", "你想参加吗？", "他参加了学校的汉语班。"] },
+                { word: "影响", pinyin: "yǐngxiǎng", sentences: ["天气影响心情。", "这个决定影响很大。", "他的成功影响了我。"] }
+            ]
+        }, {
+            id: 10,
+            title: "数学比历史难多了",
+            words: [
+                { word: "个子", pinyin: "gèzi", sentences: ["他个子很高。", "我的个子比他矮。", "她个子不高。"] },
+                { word: "矮", pinyin: "ǎi", sentences: ["他比我矮一些。", "这座山不高，比较矮。", "他个子矮，但是很灵活。"] },
+                { word: "历史", pinyin: "lìshǐ", sentences: ["他对历史很感兴趣。", "历史课很有意思。", "中国的历史很长。"] },
+                { word: "体育", pinyin: "tǐyù", sentences: ["体育课很有趣。", "他喜欢体育。", "明天有体育比赛。"] },
+                { word: "数学", pinyin: "shùxué", sentences: ["数学很难。", "他数学考了一百分。", "我每天做数学作业。"] },
+                { word: "方便", pinyin: "fāngbiàn", sentences: ["这里交通很方便。", "什么时候方便？", "这个工具很方便。"] },
+                { word: "自行车", pinyin: "zìxíngchē", sentences: ["我骑自行车去上学。", "他的自行车是新的。", "自行车很环保。"] },
+                { word: "骑", pinyin: "qí", sentences: ["他会骑马。", "我每天骑自行车上班。", "他骑得很快。"] },
+                { word: "旧", pinyin: "jiù", sentences: ["这件衣服很旧了。", "他买了一辆旧车。", "这个手机太旧了。"] },
+                { word: "换", pinyin: "huàn", sentences: ["我想换一个手机。", "请换一下座位。", "他换了一双新鞋。"] },
+                { word: "地方", pinyin: "dìfang", sentences: ["这是一个很漂亮的地方。", "他住在一个小地方。", "这个地方我很熟。"] },
+                { word: "中介", pinyin: "zhōngjiè", sentences: ["他找了一个房屋中介。", "中介帮我们找了房子。", "这家中介很可靠。"] },
+                { word: "主要", pinyin: "zhǔyào", sentences: ["主要的问题是什么？", "他主要学汉语。", "这个城市主要靠旅游发展。"] },
+                { word: "环境", pinyin: "huánjìng", sentences: ["这里的环境很好。", "我们要保护环境。", "这个城市的环境很美。"] },
+                { word: "附近", pinyin: "fùjìn", sentences: ["超市在附近。", "他家附近有一个公园。", "附近有地铁站吗？"] }
+            ]
+        }, {
+            id: 11,
+            title: "别忘了把空调关了",
+            words: [
+                { word: "图书馆", pinyin: "túshūguǎn", sentences: ["他在图书馆看书。", "图书馆里很安静。", "我经常去图书馆。"] },
+                { word: "借", pinyin: "jiè", sentences: ["我想借一本书。", "他借了我的词典。", "请问可以借一下你的笔吗？"] },
+                { word: "词典", pinyin: "cídiǎn", sentences: ["我有一本汉英词典。", "他用词典查生词。", "这本词典很好用。"] },
+                { word: "还", pinyin: "huán", sentences: ["别忘了把书还给我。", "他明天还钱。", "我后天还你词典。"] },
+                { word: "灯", pinyin: "dēng", sentences: ["请把灯打开。", "教室里灯很亮。", "他忘了关灯。"] },
+                { word: "会议", pinyin: "huìyì", sentences: ["下午有一个会议。", "他在开会。", "会议很重要。"] },
+                { word: "结束", pinyin: "jiéshù", sentences: ["会议结束了。", "电影结束了。", "这个学期结束了。"] },
+                { word: "忘记", pinyin: "wàngjì", sentences: ["我忘记了他的名字。", "别忘了带钥匙。", "他忘记关灯了。"] },
+                { word: "空调", pinyin: "kōngtiáo", sentences: ["夏天开空调很凉快。", "空调坏了。", "别忘了关空调。"] },
+                { word: "关", pinyin: "guān", sentences: ["请关一下门。", "他把电视关了。", "关灯睡觉吧。"] },
+                { word: "地铁", pinyin: "dìtiě", sentences: ["我坐地铁上班。", "地铁很快。", "地铁站很近。"] },
+                { word: "双", pinyin: "shuāng", sentences: ["我买了一双鞋。", "他有双胞胎妹妹。", "这双筷子很漂亮。"] },
+                { word: "筷子", pinyin: "kuàizi", sentences: ["你会用筷子吗？", "他拿筷子吃饭。", "我买了一双新筷子。"] },
+                { word: "啤酒", pinyin: "píjiǔ", sentences: ["他喜欢喝啤酒。", "啤酒很苦。", "我买了一瓶啤酒。"] },
+                { word: "口", pinyin: "kǒu", sentences: ["他有两口人。", "门口有一个人。", "请张开嘴说啊。"] },
+                { word: "瓶子", pinyin: "píngzi", sentences: ["桌子上的瓶子是空的。", "这个瓶子是玻璃的。", "他把瓶子扔了。"] },
+                { word: "笔记本(电脑)", pinyin: "bǐjìběn (diànnǎo)", sentences: ["我用笔记本电脑工作。", "这台笔记本很好用。", "他买了一台新笔记本。"] },
+                { word: "电子邮件", pinyin: "diànzǐ yóujiàn", sentences: ["我给他发了一封电子邮件。", "你收到我的邮件了吗？", "电子邮件很方便。"] },
+                { word: "习惯", pinyin: "xíguàn", sentences: ["我习惯了早睡早起。", "他有好的习惯。", "这个习惯不太好。"] }
+            ]
+        }, {
+            id: 12,
+            title: "把重要的东西放在我这儿吧",
+            words: [
+                { word: "太阳", pinyin: "tàiyáng", sentences: ["太阳出来了。", "今天的太阳很大。", "太阳从东边升起。"] },
+                { word: "西", pinyin: "xī", sentences: ["太阳从西边落下。", "我家在城市的西边。", "他一直向西走。"] },
+                { word: "生气", pinyin: "shēngqì", sentences: ["妈妈生气了。", "他因为迟到很生气。", "别生气了，笑一笑吧。"] },
+                { word: "行李箱", pinyin: "xínglǐxiāng", sentences: ["我的行李箱很大。", "他提着行李箱去机场。", "请把行李箱放在这里。"] },
+                { word: "自己", pinyin: "zìjǐ", sentences: ["我自己会做。", "你要相信自己。", "他一个人住，自己做饭。"] },
+                { word: "包", pinyin: "bāo", sentences: ["我的包里有书和手机。", "他背了一个包。", "这个包很漂亮。"] },
+                { word: "发现", pinyin: "fāxiàn", sentences: ["我发现了一个秘密。", "他发现了自己的错误。", "你发现了什么？"] },
+                { word: "护照", pinyin: "hùzhào", sentences: ["我护照在包里。", "出国要带护照。", "他护照丢了。"] },
+                { word: "起飞", pinyin: "qǐfēi", sentences: ["飞机马上起飞。", "我们十点起飞。", "飞机起飞了。"] },
+                { word: "司机", pinyin: "sījī", sentences: ["他是一个好司机。", "出租车司机很热情。", "司机开得很快。"] },
+                { word: "教", pinyin: "jiāo", sentences: ["老师教我们汉语。", "他教我游泳。", "妈妈教我做饭。"] },
+                { word: "画", pinyin: "huà", sentences: ["她喜欢画花儿。", "这幅画很漂亮。", "我画了一个房子。"] },
+                { word: "需要", pinyin: "xūyào", sentences: ["我需要你的帮助。", "这个工作需要耐心。", "他需要休息一下。"] },
+                { word: "黑板", pinyin: "hēibǎn", sentences: ["老师在黑板上写字。", "黑板上有很多字。", "请把答案写在黑板上。"] }
+            ]
+        }, {
+            id: 13,
+            title: "我是走回来的",
+            words: [
+                { word: "终于", pinyin: "zhōngyú", sentences: ["我终于到了。", "他终于完成了作业。", "春天终于来了。"] },
+                { word: "爷爷", pinyin: "yéye", sentences: ["爷爷今年七十岁了。", "我爷爷喜欢喝茶。", "爷爷每天散步。"] },
+                { word: "礼物", pinyin: "lǐwù", sentences: ["这是我送给你的礼物。", "他收到了很多礼物。", "这个礼物很特别。"] },
+                { word: "奶奶", pinyin: "nǎinai", sentences: ["我奶奶会做很多菜。", "奶奶喜欢看京剧。", "奶奶住在老家。"] },
+                { word: "遇到", pinyin: "yùdào", sentences: ["我在路上遇到了朋友。", "他遇到了一个难题。", "遇到困难不要放弃。"] },
+                { word: "一边", pinyin: "yībiān", sentences: ["他一边吃饭一边看电视。", "我一边走一边听音乐。", "她一边唱歌一边跳舞。"] },
+                { word: "过去", pinyin: "guòqù", sentences: ["他走过去跟老师说话。", "过去的事情过去了。", "请让我过去一下。"] },
+                { word: "愿意", pinyin: "yuànyì", sentences: ["你愿意跟我一起去吗？", "他愿意帮忙。", "她很愿意学习汉语。"] },
+                { word: "起来", pinyin: "qǐlái", sentences: ["他站起来回答问题了。", "起来吃早饭了。", "请把书拿起来。"] },
+                { word: "应该", pinyin: "yīnggāi", sentences: ["你应该多运动。", "这个问题应该怎么解决？", "他应该会来。"] },
+                { word: "生活", pinyin: "shēnghuó", sentences: ["中国的生活很方便。", "我喜欢这里的生活。", "他的生活很幸福。"] },
+                { word: "校长", pinyin: "xiàozhǎng", sentences: ["校长在讲话。", "校长对我们很好。", "这个校长很年轻。"] },
+                { word: "坏", pinyin: "huài", sentences: ["手机坏了。", "天气变坏了。", "他不是一个坏人。"] },
+                { word: "经常", pinyin: "jīngcháng", sentences: ["我经常去图书馆。", "他经常迟到。", "她经常帮助别人。"] },
+                { word: "一般", pinyin: "yībān", sentences: ["我一般七点起床。", "这个餐厅一般。", "他一般周末休息。"] }
+            ]
+        }, {
+            id: 14,
+            title: "你把水果拿过来",
+            words: [
+                { word: "打扫", pinyin: "dǎsǎo", sentences: ["我打扫房间。", "他每天打扫卫生。", "妈妈在打扫厨房。"] },
+                { word: "干净", pinyin: "gānjìng", sentences: ["房间很干净。", "他把衣服洗得很干净。", "保持干净很重要。"] },
+                { word: "然后", pinyin: "ránhòu", sentences: ["先吃饭，然后写作业。", "我做完家务然后休息。", "他先看了新闻然后睡觉。"] },
+                { word: "冰箱", pinyin: "bīngxiāng", sentences: ["牛奶在冰箱里。", "我买了一台新冰箱。", "冰箱里有很多水果。"] },
+                { word: "洗澡", pinyin: "xǐzǎo", sentences: ["他每天洗澡。", "我洗完澡就睡觉了。", "洗澡很舒服。"] },
+                { word: "节目", pinyin: "jiémù", sentences: ["这个节目很好看。", "晚会节目很精彩。", "我看了一个有趣的节目。"] },
+                { word: "月亮", pinyin: "yuèliang", sentences: ["今晚的月亮很圆。", "月亮出来了。", "我喜欢看月亮。"] },
+                { word: "像", pinyin: "xiàng", sentences: ["他像他爸爸。", "这个城市像花园一样美。", "她笑起来像花儿一样。"] },
+                { word: "盘子", pinyin: "pánzi", sentences: ["桌子上有一个盘子。", "我把菜放在盘子里。", "这个盘子很漂亮。"] },
+                { word: "刮风", pinyin: "guāfēng", sentences: ["今天刮风了。", "外面刮风又下雨。", "春天经常刮风。"] },
+                { word: "叔叔", pinyin: "shūshu", sentences: ["我叔叔是医生。", "叔叔带我去公园。", "张叔叔对我们很好。"] },
+                { word: "阿姨", pinyin: "āyí", sentences: ["李阿姨在超市工作。", "阿姨给我买了一支笔。", "谢谢阿姨的帮忙。"] },
+                { word: "故意", pinyin: "gùyì", sentences: ["他不是故意做错的。", "她故意不理我。", "你故意迟到吗？"] },
+                { word: "声音", pinyin: "shēngyīn", sentences: ["他的声音很好听。", "教室里有声音。", "请把声音关小一点。"] },
+                { word: "菜单", pinyin: "càidān", sentences: ["请给我菜单。", "这家餐厅的菜单很丰富。", "我想看一下菜单。"] },
+                { word: "简单", pinyin: "jiǎndān", sentences: ["这个问题很简单。", "他说话很简单明了。", "这个菜做起来很简单。"] },
+                { word: "香蕉", pinyin: "xiāngjiāo", sentences: ["我喜欢吃香蕉。", "香蕉很甜。", "我买了一串香蕉。"] }
+            ]
+        }, {
+            id: 15,
+            title: "其他都没什么问题",
+            words: [
+                { word: "留学", pinyin: "liúxué", sentences: ["他想去中国留学。", "我哥哥在澳大利亚留学。", "留学可以学到很多。"] },
+                { word: "水平", pinyin: "shuǐpíng", sentences: ["他的汉语水平很高。", "我的水平还不够好。", "他的游泳水平比我高。"] },
+                { word: "提高", pinyin: "tígāo", sentences: ["我想提高我的汉语水平。", "多练习可以提高成绩。", "他的水平提高了很多。"] },
+                { word: "练习", pinyin: "liànxí", sentences: ["我每天练习写汉字。", "这个练习很简单。", "他练习了很久。"] },
+                { word: "完成", pinyin: "wánchéng", sentences: ["他完成了作业。", "这个任务很难完成。", "我完成了今天的工作。"] },
+                { word: "句子", pinyin: "jùzi", sentences: ["这个句子是什么意思？", "请造一个句子。", "这个句子很长。"] },
+                { word: "其他", pinyin: "qítā", sentences: ["其他的问题以后再说。", "他和其他人不一样。", "这个比其他的更好。"] },
+                { word: "发", pinyin: "fā", sentences: ["他发了一封邮件。", "老师发了练习本。", "我发了一个朋友圈。"] },
+                { word: "要求", pinyin: "yāoqiú", sentences: ["老师要求我们每天练习。", "这个工作的要求很高。", "他提出了一个要求。"] },
+                { word: "注意", pinyin: "zhùyì", sentences: ["请注意听讲。", "注意安全！", "你要注意自己的身体。"] },
+                { word: "上网", pinyin: "shàngwǎng", sentences: ["他每天上网学习。", "我喜欢上网查资料。", "上网很方便。"] },
+                { word: "除了", pinyin: "chúle", sentences: ["除了他，大家都来了。", "除了学汉语，我还学画画。", "除了牛奶，我还喜欢喝果汁。"] },
+                { word: "新闻", pinyin: "xīnwén", sentences: ["我在看新闻。", "今天有什么新闻？", "新闻里说天气要变了。"] },
+                { word: "花", pinyin: "huā", sentences: ["这朵花很漂亮。", "花园里有很多花。", "他花了很多时间学习。"] },
+                { word: "极了", pinyin: "jíle", sentences: ["这个电影好看极了！", "今天的天气热极了。", "他跑得快极了。"] },
+                { word: "节日", pinyin: "jiérì", sentences: ["春节是中国的重要节日。", "节日里大家都很快乐。", "我们喜欢过节日。"] },
+                { word: "举行", pinyin: "jǔxíng", sentences: ["明天要举行一个会议。", "婚礼在酒店举行。", "活动将在公园举行。"] },
+                { word: "世界", pinyin: "shìjiè", sentences: ["中国是世界上的大国。", "世界很大，我想去看看。", "这个世界很美好。"] },
+                { word: "街道", pinyin: "jiēdào", sentences: ["街道上有很多车。", "这条街道很繁华。", "他住在街道对面。"] },
+                { word: "各", pinyin: "gè", sentences: ["各个城市都有特点。", "每个人都有不同的想法。", "各个国家的文化不一样。"] },
+                { word: "文化", pinyin: "wénhuà", sentences: ["中国文化很有意思。", "他喜欢了解不同的文化。", "传统文化很重要。"] }
+            ]
+        }, {
+            id: 16,
+            title: "我现在累得下了班就想睡觉",
+            words: [
+                { word: "城市", pinyin: "chéngshì", sentences: ["这是一个很大的城市。", "我喜欢住在城市。", "城市里交通很方便。"] },
+                { word: "如果", pinyin: "rúguǒ", sentences: ["如果明天不下雨，我们就去爬山。", "如果你来了，我等你。", "他如果不努力，就不会成功。"] },
+                { word: "认为", pinyin: "rènwéi", sentences: ["我认为他说得对。", "很多人都认为他很聪明。", "你怎么认为这个问题？"] },
+                { word: "皮鞋", pinyin: "píxié", sentences: ["他穿了一双新皮鞋。", "皮鞋要好好保养。", "我买了一双黑色皮鞋。"] },
+                { word: "帽子", pinyin: "màozi", sentences: ["她戴了一顶红色的帽子。", "这顶帽子很好看。", "冬天戴帽子很暖和。"] },
+                { word: "长", pinyin: "cháng", sentences: ["她有一头长长的头发。", "这条路很长。", "今天上课的时间很长。"] },
+                { word: "可爱", pinyin: "kě'ài", sentences: ["这个孩子很可爱。", "她养了一只可爱的小猫。", "你的想法真可爱。"] },
+                { word: "米", pinyin: "mǐ", sentences: ["我家离学校有两公里。", "他身高一米八。", "请给我一袋米。"] },
+                { word: "公斤", pinyin: "gōngjīn", sentences: ["这个西瓜有两公斤。", "他体重七十公斤。", "一公斤苹果多少钱？"] },
+                { word: "鼻子", pinyin: "bízi", sentences: ["他鼻子高高的。", "我鼻子有点儿不舒服。", "她的鼻子很好看。"] },
+                { word: "头发", pinyin: "tóufa", sentences: ["她有一头乌黑的头发。", "我头发长了，要去剪。", "他的头发白了。"] },
+                { word: "检查", pinyin: "jiǎnchá", sentences: ["医生给他做了检查。", "请检查一下作业。", "他每天检查汽车。"] },
+                { word: "刷牙", pinyin: "shuāyá", sentences: ["我每天早晚刷牙。", "他刷牙很认真。", "睡觉前要刷牙。"] },
+                { word: "关系", pinyin: "guānxi", sentences: ["他和我的关系很好。", "这件事跟你没关系。", "他们之间的关系不错。"] },
+                { word: "别人", pinyin: "biérén", sentences: ["你要尊重别人。", "别人的东西不要乱动。", "他喜欢帮助别人。"] },
+                { word: "词语", pinyin: "cíyǔ", sentences: ["今天学了新的词语。", "这个词语是什么意思？", "请用这个词语造句。"] }
+            ]
+        }, {
+            id: 17,
+            title: "谁都有办法看好你的病",
+            words: [
+                { word: "请假", pinyin: "qǐngjià", sentences: ["我今天请假了。", "他向老师请假了。", "因为生病，他请假了一天。"] },
+                { word: "一共", pinyin: "yīgòng", sentences: ["我们班一共有二十人。", "他一共花了五十元。", "这本书一共三百页。"] },
+                { word: "邻居", pinyin: "línjū", sentences: ["我们家的邻居很友好。", "邻居家的狗很可爱。", "他经常跟邻居聊天。"] },
+                { word: "后来", pinyin: "hòulái", sentences: ["他后来才明白这件事。", "后来我决定去北京。", "他后来成为了老师。"] },
+                { word: "爱好", pinyin: "àihào", sentences: ["他的爱好是跑步。", "你有什么爱好？", "我的爱好是听音乐和看书。"] },
+                { word: "办法", pinyin: "bànfǎ", sentences: ["你有什么好办法吗？", "他找到了解决问题的办法。", "这个办法很好。"] },
+                { word: "饱", pinyin: "bǎo", sentences: ["我吃饱了。", "这顿饭吃得很饱。", "他吃了三个包子，很饱了。"] },
+                { word: "为了", pinyin: "wèile", sentences: ["为了学好汉语，他每天练习。", "为了健康，他每天运动。", "为了你，我愿意做任何事。"] },
+                { word: "决定", pinyin: "juédìng", sentences: ["我决定去中国留学。", "他做了一个决定。", "这个决定很重要。"] },
+                { word: "选择", pinyin: "xuǎnzé", sentences: ["我选择了这家学校。", "你的选择很正确。", "他选择学习汉语。"] },
+                { word: "冬天", pinyin: "dōngtiān", sentences: ["北京的冬天很冷。", "冬天常下雪。", "我喜欢冬天的雪。"] },
+                { word: "必须", pinyin: "bìxū", sentences: ["你必须完成作业。", "他必须去医院。", "我们必须保护环境。"] },
+                { word: "根据", pinyin: "gēnjù", sentences: ["根据天气预报，明天有雨。", "根据他的计划，我们明天出发。", "根据事实，我们可以得出结论。"] },
+                { word: "情况", pinyin: "qíngkuàng", sentences: ["这个情况很复杂。", "他了解了情况。", "情况发生了变化。"] },
+                { word: "口", pinyin: "kǒu", sentences: ["家里有三口人。", "他喝了一口水。", "房子门口有一棵树。"] },
+                { word: "渴", pinyin: "kě", sentences: ["我渴了，想喝水。", "他跑完步很渴。", "这么热的天，你渴不渴？"] }
+            ]
+        }, {
+            id: 18,
+            title: "我相信他们会同意的",
+            words: [
+                { word: "向", pinyin: "xiàng", sentences: ["他向东走了。", "请看向黑板。", "他向我笑了笑。"] },
+                { word: "万", pinyin: "wàn", sentences: ["这个城市有十万人口。", "他花了一万元买电脑。", "万一他来了怎么办？"] },
+                { word: "只", pinyin: "zhī", sentences: ["他只有一本书。", "我只是一名学生。", "这只是一件小事。"] },
+                { word: "嘴", pinyin: "zuǐ", sentences: ["他的嘴很大。", "请闭上嘴。", "她嘴很甜，很会说话。"] },
+                { word: "动物", pinyin: "dòngwù", sentences: ["熊猫是一种可爱的动物。", "他喜欢动物。", "动物园里有很多动物。"] },
+                { word: "段", pinyin: "duàn", sentences: ["这一段路很难走。", "他学了一段汉语。", "我写了一小段话。"] },
+                { word: "不但", pinyin: "bùdàn", sentences: ["他不但是我的老师，也是我的朋友。", "这里不但漂亮，而且安静。", "他不但学习好，体育也很好。"] },
+                { word: "而且", pinyin: "érqiě", sentences: ["他学习很努力，而且很认真。", "这个房间不但大，而且很亮。", "他不但会唱歌，而且会跳舞。"] },
+                { word: "有名", pinyin: "yǒumíng", sentences: ["这个城市很有名。", "他是一位有名的作家。", "这里的风景很有名。"] },
+                { word: "同意", pinyin: "tóngyì", sentences: ["我同意你的看法。", "他同意了我们的计划。", "大家都同意了。"] },
+                { word: "相信", pinyin: "xiāngxìn", sentences: ["我相信你能学好汉语。", "他相信我说的话。", "我相信你会成功。"] },
+                { word: "关于", pinyin: "guānyú", sentences: ["关于这个问题，我想了很久。", "他写了一篇关于中国的文章。", "关于明天的事，我们改天再谈。"] },
+                { word: "机会", pinyin: "jīhuì", sentences: ["这是一个学习的好机会。", "他抓住了这个机会。", "机会来了，要好好把握。"] },
+                { word: "国家", pinyin: "guójiā", sentences: ["中国是一个伟大的国家。", "每个国家都有不同的文化。", "他来自欧洲的一个国家。"] },
+                { word: "种", pinyin: "zhǒng", sentences: ["我喜欢这种花。", "他有很多种爱好。", "这个城市有很多种美食。"] },
+                { word: "特点", pinyin: "tèdiǎn", sentences: ["这个城市的特点是很安静。", "他的特点是认真。", "中国菜的特点很多。"] },
+                { word: "奇怪", pinyin: "qíguài", sentences: ["他今天很奇怪。", "这个声音很奇怪。", "我觉得这件事很奇怪。"] },
+                { word: "地", pinyin: "de", sentences: ["他高兴地笑了。", "她认真地看着书。", "他慢慢地走了过来。"] }
+            ]
+        }, {
+            id: 19,
+            title: "你没看出来吗",
+            words: [
+                { word: "耳朵", pinyin: "ěrduo", sentences: ["我的耳朵疼。", "他耳朵很大。", "她戴了一对漂亮的耳环。"] },
+                { word: "脸", pinyin: "liǎn", sentences: ["她脸红了。", "他的脸很圆。", "我每天早上洗脸。"] },
+                { word: "短", pinyin: "duǎn", sentences: ["她头发很短。", "这条裙子太短了。", "今天的时间很短。"] },
+                { word: "马", pinyin: "mǎ", sentences: ["他喜欢骑马。", "这匹马跑得很快。", "动物园里有一匹白马。"] },
+                { word: "张", pinyin: "zhāng", sentences: ["他是一张纸。", "我买了两张电影票。", "请递给我一张纸。"] },
+                { word: "位", pinyin: "wèi", sentences: ["我有三位好朋友。", "请给这位客人倒杯茶。", "他有几位老师。"] },
+                { word: "蓝", pinyin: "lán", sentences: ["天是蓝色的。", "她穿了一件蓝裙子。", "蓝蓝的大海很美。"] },
+                { word: "秋天", pinyin: "qiūtiān", sentences: ["秋天是收获的季节。", "秋天的天气很凉快。", "我喜欢秋天的落叶。"] },
+                { word: "过", pinyin: "guò", sentences: ["他过得很开心。", "时间过得很快。", "我们过了一个很好的周末。"] },
+                { word: "鸟", pinyin: "niǎo", sentences: ["树上有一只小鸟。", "鸟儿在唱歌。", "我喜欢看鸟飞翔。"] },
+                { word: "哭", pinyin: "kū", sentences: ["他哭了。", "别哭了，没关系。", "她因为伤心哭了。"] },
+                { word: "黄河", pinyin: "Huánghé", sentences: ["黄河是中国的一条大河。", "黄河很长。", "黄河边的风景很美。"] },
+                { word: "船", pinyin: "chuán", sentences: ["我坐船过河。", "河上有很多船。", "他买了一条小船。"] },
+                { word: "经过", pinyin: "jīngguò", sentences: ["经过努力学习，他提高了汉语水平。", "我经过那个商店时看到了他。", "他经过了无数次尝试才成功。"] }
+            ]
+        }, {
+            id: 20,
+            title: "我被他影响了",
+            words: [
+                { word: "照相机", pinyin: "zhàoxiàngjī", sentences: ["我有一个新照相机。", "他用照相机拍了照片。", "这个照相机很好用。"] },
+                { word: "被", pinyin: "bèi", sentences: ["书被他拿走了。", "窗户被风吹开了。", "他被老师表扬了。"] },
+                { word: "难过", pinyin: "nánguò", sentences: ["他考试没及格，很难过。", "她为这件事难过了很久。", "别难过了，下次会更好。"] },
+                { word: "东", pinyin: "dōng", sentences: ["太阳从东方升起。", "我家在城市的东边。", "他向东走了。"] },
+                { word: "信用卡", pinyin: "xìnyòngkǎ", sentences: ["我用信用卡买东西。", "信用卡很方便。", "他忘记带信用卡了。"] },
+                { word: "关心", pinyin: "guānxīn", sentences: ["妈妈很关心我的学习。", "他关心他的朋友。", "我们要关心别人。"] },
+                { word: "只有", pinyin: "zhǐyǒu", sentences: ["只有努力才能成功。", "只有他知道这件事。", "这里只有我一个人。"] },
+                { word: "才", pinyin: "cái", sentences: ["他昨天才回来。", "我吃完饭才开始做作业。", "他才二十岁。"] },
+                { word: "成绩", pinyin: "chéngjì", sentences: ["他的汉语成绩很好。", "考试成绩出来了。", "我对自己成绩不满意。"] },
+                { word: "碗", pinyin: "wǎn", sentences: ["我吃了一碗面。", "桌子上有两个碗。", "他把碗洗得很干净。"] },
+                { word: "分", pinyin: "fēn", sentences: ["他考试得了九十分。", "请分一下这个蛋糕。", "我们分成了三组。"] },
+                { word: "解决", pinyin: "jiějué", sentences: ["我们解决了这个问题。", "这个难题终于被解决了。", "他帮我想办法解决。"] },
+                { word: "试", pinyin: "shì", sentences: ["他试了试新买的鞋。", "让我试一试。", "我试了很多次才成功。"] },
+                { word: "真正", pinyin: "zhēnzhèng", sentences: ["他是我真正的朋友。", "这是我真正想要的。", "他真正喜欢汉语。"] },
+                { word: "多么", pinyin: "duōme", sentences: ["多么美丽的风景啊！", "他多么努力啊！", "多么好的机会啊！"] }
+            ]
+        }];
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  RENDER
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+        const container = document.getElementById('chapterContainer');
+        let totalWords = 0;
+
+        chapters.forEach((ch, idx) => {
+            const chDiv = document.createElement('div');
+            chDiv.className = 'chapter';
+
+            // header
+            const header = document.createElement('div');
+            header.className = 'chapter-header';
+            header.setAttribute('role', 'button');
+            header.setAttribute('tabindex', '0');
+            header.setAttribute('aria-expanded', 'false');
+            const wordCount = ch.words.length;
+            totalWords += wordCount;
+            header.innerHTML = `
+                <span class="title">${idx+1}. ${ch.title}</span>
+                <span style="display:flex;align-items:center;gap:8px;">
+                    <span class="badge">${wordCount} 词</span>
+                    <span class="arrow">▾</span>
+                </span>
+            `;
+
+            // body
+            const body = document.createElement('div');
+            body.className = 'chapter-body';
+
+            ch.words.forEach(w => {
+                const chip = document.createElement('span');
+                chip.className = 'word-chip';
+                chip.textContent = w.word;
+                chip.dataset.word = w.word;
+                chip.dataset.pinyin = w.pinyin;
+                chip.dataset.sentences = JSON.stringify(w.sentences);
+                chip.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openModal(w.word, w.pinyin, w.sentences);
+                });
+                chip.addEventListener('touchend', (e) => {
+                    // prevent duplicate on mobile
+                    e.preventDefault();
+                    openModal(w.word, w.pinyin, w.sentences);
+                });
+                body.appendChild(chip);
+            });
+
+            // toggle
+            let open = false;
+            const toggle = () => {
+                open = !open;
+                body.classList.toggle('open', open);
+                header.querySelector('.arrow').classList.toggle('open', open);
+                header.setAttribute('aria-expanded', open);
+            };
+            header.addEventListener('click', toggle);
+            header.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggle();
+                }
+            });
+
+            chDiv.appendChild(header);
+            chDiv.appendChild(body);
+            container.appendChild(chDiv);
+        });
+
+        document.getElementById('totalCount').textContent = `共 ${totalWords} 个单词`;
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  MODAL
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+        const overlay = document.getElementById('modalOverlay');
+        const wordDisplay = document.getElementById('wordDisplay');
+        const pinyinDisplay = document.getElementById('pinyinDisplay');
+        const sentencesContainer = document.getElementById('modalSentences');
+        const closeBtn = document.getElementById('modalCloseBtn');
+
+        function openModal(word, pinyin, sentences) {
+            wordDisplay.textContent = word;
+            pinyinDisplay.textContent = pinyin;
+            sentencesContainer.innerHTML = '';
+            sentences.forEach((s, i) => {
+                const div = document.createElement('div');
+                div.className = 'sentence-item';
+                div.innerHTML = `<span class="num">${i+1}.</span> ${s}`;
+                sentencesContainer.appendChild(div);
+            });
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            // focus trap
+            setTimeout(() => closeBtn.focus(), 100);
+        }
+
+        function closeModal() {
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay.classList.contains('active')) closeModal();
+            if (e.key === 'Tab' && overlay.classList.contains('active')) {
+                // simple focus trap
+                const focusable = overlay.querySelectorAll('button, [tabindex]');
+                if (focusable.length) {
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+                    if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
+            }
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  ANTI-SELECT / ANTI-COPY / ANTI-TRANSLATE
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+        // 1) disable context menu (right-click)
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            return false;
+        });
+
+        // 2) disable copy / cut / paste
+        document.addEventListener('copy', (e) => { e.preventDefault(); return false; });
+        document.addEventListener('cut', (e) => { e.preventDefault(); return false; });
+        document.addEventListener('paste', (e) => { e.preventDefault(); return false; });
+
+        // 3) disable Ctrl+F12 (and other F-keys just in case)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F12' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                return false;
+            }
+            // also block Ctrl+Shift+I, Ctrl+U, Ctrl+S, etc.
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'u' || e.key === 'U' ||
+                    e.key === 's' || e.key === 'S' ||
+                    e.key === 'i' || e.key === 'I' ||
+                    e.key === 'j' || e.key === 'J' ||
+                    e.key === 'c' || e.key === 'C' ||
+                    e.key === 'v' || e.key === 'V' ||
+                    e.key === 'x' || e.key === 'X' ||
+                    e.key === 'p' || e.key === 'P')) {
+                e.preventDefault();
+                return false;
+            }
+            // block F12 alone
+            if (e.key === 'F12') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // 4) disable text selection (already via CSS, but reinforce with JS)
+        document.addEventListener('selectstart', (e) => { e.preventDefault(); return false; });
+
+        // 5) disable drag
+        document.addEventListener('dragstart', (e) => { e.preventDefault(); return false; });
+
+        // 6) prevent translation (Google Translate)
+        //    meta tag and class="notranslate" already applied.
+
+        console.log('✅ HSK3 互动词汇表已加载 — 共 ' + totalWords + ' 个单词');
+    </script>
+</body>
+</html>
